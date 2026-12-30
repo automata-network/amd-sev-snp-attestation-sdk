@@ -2,6 +2,8 @@
 pragma solidity ^0.8.13;
 
 import "./RiscZeroGroth16Setup.sol";
+import {RiscZeroMockVerifier} from "risc0/test/RiscZeroMockVerifier.sol";
+import {SelectorMismatch} from "risc0/groth16/RiscZeroGroth16Verifier.sol";
 import "./SuccinctGroth16Setup.sol";
 import "./PicoGroth16Setup.sol";
 import "../src/SEVAgentAttestation.sol";
@@ -54,12 +56,31 @@ contract SEVAgentTest is RiscZeroGroth16Setup, SuccinctGroth16Setup, PicoGroth16
         vm.stopPrank();
     }
 
+    function testSevAttestationRiscZeroRejectsLegacyV304Selector() public {
+        assertEq(riscZeroVerifier.SELECTOR(), bytes4(0x2f34b762));
+        assertEq(keccak256(bytes(riscZeroVerifier.VERSION())), keccak256("3.2.0"));
+
+        // prevents InvalidTimestamp error
+        vm.warp(1766025108);
+
+        bytes memory riscZeroOutput = abi.decode(vm.parseJson(riscZeroJson, ".raw_proof.journal"), (bytes));
+        bytes memory legacyProof = abi.decode(vm.parseJson(riscZeroJson, ".onchain_proof"), (bytes));
+
+        vm.expectRevert(abi.encodeWithSelector(SelectorMismatch.selector, bytes4(0x73c457ba), bytes4(0x2f34b762)));
+        attestation.verifyAndAttestWithZKProof(riscZeroOutput, ZkCoProcessorType.RiscZero, legacyProof);
+    }
+
     function testSevAttestationRiscZero() public {
         // prevents InvalidTimestamp error
         vm.warp(1766025108);
 
         bytes memory riscZeroOutput = abi.decode(vm.parseJson(riscZeroJson, ".raw_proof.journal"), (bytes));
-        bytes memory riscZeroProof = abi.decode(vm.parseJson(riscZeroJson, ".onchain_proof"), (bytes));
+        bytes4 expectedSelector = riscZeroVerifier.SELECTOR();
+        RiscZeroMockVerifier mockVerifier = new RiscZeroMockVerifier(expectedSelector);
+        vm.prank(admin);
+        attestation.addVerifyRoute(ZkCoProcessorType.RiscZero, expectedSelector, address(mockVerifier));
+
+        bytes memory riscZeroProof = mockVerifier.mockProve(SEV_IMAGE_RISCZERO_ID, sha256(riscZeroOutput)).seal;
         VerifierJournal memory riscZeroZkOutput =
             attestation.verifyAndAttestWithZKProof(riscZeroOutput, ZkCoProcessorType.RiscZero, riscZeroProof);
 
