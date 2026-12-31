@@ -8,7 +8,7 @@ license = "Apache-2.0"
 [workspace]
 
 [dependencies]
-risc0-zkvm = { version = "^3.0.3", default-features = false, features = ["std"] }
+risc0-zkvm = { version = "^3.2.0", default-features = false, features = ["std"] }
 amd-sev-snp-attestation-verifier = { path = "../../verifier/", features = ["risc0"] }
 hex = { version = "0.4" }
 x509-verifier-rust-crypto = { path = "../../x509-verifier-rust-crypto" }

@@ -13,8 +13,8 @@
   },
   "lib/risc0-ethereum": {
     "tag": {
-      "name": "v3.0.1",
-      "rev": "365e7b2db4f620fa256580c27558d2623362b9ae"
+      "name": "v3.2.0",
+      "rev": "bc57ee1bb953b5ac15518bd0b9dc251290d7c584"
     }
   },
   "lib/solady": {

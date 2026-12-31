@@ -55,10 +55,10 @@ serde_with = { version = "1.9.4", default-features = false }
 serde_bytes = "0.11"
 base64 = "0.22.1"
 
-risc0-zkvm = { version = "^3.0.3", default-features = false }
-risc0-build = { version = "^3.0.3" }
+risc0-zkvm = { version = "^3.2.0", default-features = false }
+risc0-build = { version = "^3.0.8" }
 boundless-market = "1.1.0"
-risc0-ethereum-contracts = { git = "https://github.com/risc0/risc0-ethereum", tag = "v3.0.1" }
+risc0-ethereum-contracts = { git = "https://github.com/risc0/risc0-ethereum", tag = "v3.2.0" }
 
 hex = "0.4"
 sp1-zkvm = "^5.2.1"
